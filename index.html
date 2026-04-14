@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Barisi Sampson Trading Journal</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f9ff;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #0b3d91;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    h1 span { color: yellow; }
+    .container {
+      padding: 20px;
+    }
+    input, select, textarea, button {
+      display: block;
+      margin: 10px 0;
+      padding: 10px;
+      width: 100%;
+    }
+    button {
+      background: #0b3d91;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+    }
+    .profit { color: green; }
+    .loss { color: red; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Barisi Sampson <span>Trading Journal</span></h1>
+</header>
+
+<div class="container">
+
+  <h2>Add Trade</h2>
+  <input type="text" id="pair" placeholder="Currency Pair">
+  <input type="number" id="entry" placeholder="Entry Price">
+  <input type="number" id="exit" placeholder="Exit Price">
+  <select id="type">
+    <option value="buy">Buy</option>
+    <option value="sell">Sell</option>
+  </select>
+  <input type="text" id="strategy" placeholder="Strategy Tag">
+  <textarea id="note" placeholder="Psychology / Notes"></textarea>
+  <button onclick="addTrade()">Save Trade</button>
+
+  <h2>Trades</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Pair</th>
+        <th>Entry</th>
+        <th>Exit</th>
+        <th>Type</th>
+        <th>P/L</th>
+        <th>Strategy</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody id="tradeTable"></tbody>
+  </table>
+
+  <h2>Analytics</h2>
+  <p>Total Trades: <span id="total"></span></p>
+  <p>Wins: <span id="wins"></span></p>
+  <p>Losses: <span id="losses"></span></p>
+
+</div>
+
+<script>
+  let trades = [];
+
+  function addTrade() {
+    const pair = document.getElementById('pair').value;
+    const entry = parseFloat(document.getElementById('entry').value);
+    const exit = parseFloat(document.getElementById('exit').value);
+    const type = document.getElementById('type').value;
+    const strategy = document.getElementById('strategy').value;
+    const note = document.getElementById('note').value;
+
+    let profit = (type === 'buy') ? (exit - entry) : (entry - exit);
+
+    const trade = { pair, entry, exit, type, profit, strategy, note };
+    trades.push(trade);
+
+    renderTrades();
+  }
+
+  function renderTrades() {
+    const table = document.getElementById('tradeTable');
+    table.innerHTML = '';
+
+    let wins = 0;
+    let losses = 0;
+
+    trades.forEach(t => {
+      if (t.profit > 0) wins++;
+      else losses++;
+
+      const row = `<tr>
+        <td>${t.pair}</td>
+        <td>${t.entry}</td>
+        <td>${t.exit}</td>
+        <td>${t.type}</td>
+        <td class="${t.profit > 0 ? 'profit' : 'loss'}">${t.profit.toFixed(2)}</td>
+        <td>${t.strategy}</td>
+        <td>${t.note}</td>
+      </tr>`;
+
+      table.innerHTML += row;
+    });
+
+    document.getElementById('total').innerText = trades.length;
+    document.getElementById('wins').innerText = wins;
+    document.getElementById('losses').innerText = losses;
+  }
+</script>
+
+</body>
+</html>
